@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>DevVision CRM</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#12142a">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="DV CRM">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<script src="config.js"></script>
+<style>
+:root{--bg:#12142a;--panel:#1b1e3a;--ink:#eef0ff;--mute:#9aa0c8;--acc:#635bff;--line:#2b2f55;--ok:#2fbf71;--bad:#ff6b6b}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+iframe{flex:1;width:100%;border:0;background:#fff;display:none}iframe.on{display:block}
+.pane{flex:1;overflow:auto;padding:18px;display:none}.pane.on{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;max-width:560px;margin:8vh auto 0}
+h1{font-size:20px;margin:0 0 6px}p{color:var(--mute);margin:6px 0}
+input,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px 14px;background:#0f1124;color:var(--ink);width:100%}
+button{background:var(--acc);border:0;color:#fff;font-weight:600;cursor:pointer;width:auto}button.g{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.bar{display:none;align-items:center;gap:10px;padding:6px 12px;background:#2a2230;color:#ffd9a0;font-size:13px}.bar.on{display:flex}.bar b{flex:1}
+.tabs{display:flex;gap:6px;margin:12px 0;overflow:auto}.tabs button{background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:8px 14px}.tabs button.on{background:var(--acc);border-color:var(--acc)}
+.it{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0}.it small{color:var(--mute);display:block}
+.pill{display:inline-block;background:#2b2f55;border-radius:20px;padding:1px 9px;font-size:12px;margin-left:6px}
+</style></head><body><div id="app">
+<div class="bar" id="bar"><b id="bt"></b><button class="g" onclick="retry()">Повторить</button><button class="g" onclick="openDirect()">Открыть напрямую</button></div>
+<div class="pane" id="setup"><div class="card"><h1>DevVision CRM</h1><p>Вставьте ссылку на веб-приложение CRM (оканчивается на <code>/exec</code>). Это нужно один раз на устройстве.</p>
+<div class="row"><input id="url" placeholder="https://script.google.com/macros/s/…/exec" inputmode="url" autocapitalize="off" autocorrect="off"></div>
+<div class="row"><button onclick="saveUrl()">Сохранить и открыть</button></div><p id="err" style="color:var(--bad)"></p></div></div>
+<div class="pane" id="off"><div class="card" style="margin-top:2vh;max-width:760px"><h1>Нет связи с CRM</h1><p id="offmsg"></p>
+<div class="row"><button onclick="retry()">Повторить</button><button class="g" onclick="openDirect()">Открыть CRM напрямую (вход в Google)</button></div>
+<div id="snap"></div><div class="row"><button class="g" onclick="clearSnap()">Очистить локальный кеш</button><button class="g" onclick="resetUrl()">Сменить ссылку CRM</button></div></div></div>
+<iframe id="fr" allow="clipboard-write; microphone; camera; fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>
+</div>
+<script>
+var $=function(i){return document.getElementById(i)},K='dv_crm_url',SN='dv_crm_snap',ready=false,timer=0,tab='leads';
+function crmUrl(){try{var q=new URLSearchParams(location.search).get('crm');if(q){localStorage.setItem(K,q);history.replaceState(null,'',location.pathname)}return localStorage.getItem(K)||self.CRM_URL||''}catch(e){return self.CRM_URL||''}}
+function show(w){['setup','off'].forEach(function(p){$(p).classList.toggle('on',p===w)});$('fr').classList.toggle('on',w==='fr')}
+function okUrl(u){return /^https:\/\/script\.google\.com\/(a\/[^\/]+\/)?macros\/s\/[\w-]+\/(exec|dev)(\?.*)?$/.test(u)}
+function saveUrl(){var u=$('url').value.trim();if(!okUrl(u)){$('err').textContent='Ссылка должна начинаться с https://script.google.com/macros/s/ и оканчиваться на /exec';return}try{localStorage.setItem(K,u)}catch(e){}start()}
+function resetUrl(){try{localStorage.removeItem(K)}catch(e){}$('fr').src='about:blank';show('setup')}
+function openDirect(){var u=crmUrl();if(u)location.href=u}
+function start(){var u=crmUrl();if(!u||!okUrl(u)){show('setup');return}
+ if(!navigator.onLine){offline('Нет интернета. Показаны последние сохранённые данные.');return}
+ ready=false;show('fr');$('bar').classList.remove('on');$('fr').src=u+(u.indexOf('?')<0?'?':'&')+'shell=1';
+ clearTimeout(timer);timer=setTimeout(function(){if(!ready)offline('CRM не ответила за 15 секунд. Если вы не вошли в Google, нажмите «Открыть CRM напрямую», войдите и вернитесь.')},15000)}
+function retry(){start()}
+function offline(msg){$('offmsg').textContent=msg;renderSnap();show('off')}
+window.addEventListener('message',function(e){var d=e.data;if(!d||typeof d!=='object')return;
+ if(d.type==='crm-ready'){ready=true;clearTimeout(timer);$('bar').classList.remove('on')}
+ if(d.type==='crm-snapshot'&&d.data){try{localStorage.setItem(SN,JSON.stringify(d.data))}catch(x){}}});
+window.addEventListener('offline',function(){if(ready){$('bt').textContent='Нет интернета — CRM может не обновляться';$('bar').classList.add('on')}});
+window.addEventListener('online',function(){$('bar').classList.remove('on');if(!ready)start()});
+function snap(){try{return JSON.parse(localStorage.getItem(SN)||'null')}catch(e){return null}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function ago(ts){if(!ts)return '';var m=Math.round((Date.now()-ts)/60000);return m<1?'только что':m<60?m+' мин назад':m<1440?Math.round(m/60)+' ч назад':Math.round(m/1440)+' дн назад'}
+function renderSnap(){var s=snap(),el=$('snap');if(!s){el.innerHTML='<p>Сохранённых данных пока нет — откройте CRM онлайн хотя бы раз.</p>';return}
+ var q=($('sq')&&$('sq').value||'').toLowerCase(),L=s[tab]||[],h='<p style="margin-top:14px">Данные от '+esc(new Date(s.ts).toLocaleString('ru'))+' ('+ago(s.ts)+'), только чтение · '+esc(s.me||'')+'</p>'
+ +'<div class="tabs">'+[['leads','Лиды'],['tasks','Задачи'],['meetings','Встречи']].map(function(t){return '<button class="'+(tab===t[0]?'on':'')+'" onclick="tab=\''+t[0]+'\';renderSnap()">'+t[1]+' · '+(s[t[0]]||[]).length+'</button>'}).join('')+'</div><input id="sq" placeholder="Поиск" value="'+esc($('sq')?$('sq').value:'')+'" oninput="renderSnap();var e=$(\'sq\');e.focus();e.setSelectionRange(e.value.length,e.value.length)">';
+ L=L.filter(function(r){return !q||JSON.stringify(r).toLowerCase().indexOf(q)>=0}).slice(0,200);
+ h+=L.map(function(r){if(tab==='leads')return '<div class="it"><b>'+esc(r.company||r.contact||r.email)+'</b><span class="pill">'+esc(r.stage)+'</span><small>'+esc([r.contact,r.email,r.phone].filter(Boolean).join(' · '))+'</small>'+(r.next_step?'<small>→ '+esc(r.next_step)+' '+esc(r.next_date||'')+'</small>':'')+'</div>';
+  if(tab==='tasks')return '<div class="it"><b>'+esc(r.title)+'</b><span class="pill">'+esc(r.status||'')+'</span><small>'+esc(r.due||'')+' '+esc(r.lead||'')+'</small></div>';
+  return '<div class="it"><b>'+esc(r.title)+'</b><small>'+esc(r.start||'')+' · '+esc(r.status||'')+' '+esc(r.lead||'')+'</small></div>'}).join('')||'<p>Ничего не найдено</p>';
+ el.innerHTML=h}
+function clearSnap(){try{localStorage.removeItem(SN)}catch(e){}renderSnap()}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+start();
+</script></body></html>
