@@ -28,20 +28,22 @@ button{background:var(--acc);border:0;color:#fff;font-weight:600;cursor:pointer;
 <div class="row"><input id="url" placeholder="https://script.google.com/macros/s/…/exec" inputmode="url" autocapitalize="off" autocorrect="off"></div>
 <div class="row"><button onclick="saveUrl()">Сохранить и открыть</button></div><p id="err" style="color:var(--bad)"></p></div></div>
 <div class="pane" id="off"><div class="card" style="margin-top:2vh;max-width:760px"><h1>Нет связи с CRM</h1><p id="offmsg"></p>
-<div class="row"><button onclick="retry()">Повторить</button><button class="g" onclick="openDirect()">Открыть CRM напрямую (вход в Google)</button></div>
+<div class="row"><button onclick="retry()">Повторить</button><button class="g" onclick="openDirect()">Открыть CRM напрямую (вход в Google)</button><button class="g" onclick="setDirect(1)">Всегда открывать напрямую</button></div>
 <div id="snap"></div><div class="row"><button class="g" onclick="clearSnap()">Очистить локальный кеш</button><button class="g" onclick="resetUrl()">Сменить ссылку CRM</button></div></div></div>
 <iframe id="fr" allow="clipboard-write; microphone; camera; fullscreen" referrerpolicy="no-referrer-when-downgrade"></iframe>
 </div>
 <script>
 var $=function(i){return document.getElementById(i)},K='dv_crm_url',SN='dv_crm_snap',ready=false,timer=0,tab='leads';
-function crmUrl(){try{var q=new URLSearchParams(location.search).get('crm');if(q){localStorage.setItem(K,q);history.replaceState(null,'',location.pathname)}return localStorage.getItem(K)||self.CRM_URL||''}catch(e){return self.CRM_URL||''}}
+function crmUrl(){try{if(new URLSearchParams(location.search).get('iframe')==='1'){localStorage.setItem('dv_direct','');history.replaceState(null,'',location.pathname)}var q=new URLSearchParams(location.search).get('crm');if(q){localStorage.setItem(K,q);history.replaceState(null,'',location.pathname)}return localStorage.getItem(K)||self.CRM_URL||''}catch(e){return self.CRM_URL||''}}
 function show(w){['setup','off'].forEach(function(p){$(p).classList.toggle('on',p===w)});$('fr').classList.toggle('on',w==='fr')}
 function okUrl(u){return /^https:\/\/script\.google\.com\/(a\/macros\/[^\/]+\/|a\/[^\/]+\/)?(macros\/)?s\/[\w-]+\/(exec|dev)(\?.*)?$/.test(u)}
 function saveUrl(){var u=$('url').value.trim();if(!okUrl(u)){$('err').textContent='Ссылка должна начинаться с https://script.google.com/ и оканчиваться на /exec';return}try{localStorage.setItem(K,u)}catch(e){}start()}
 function resetUrl(){try{localStorage.removeItem(K)}catch(e){}$('fr').src='about:blank';show('setup')}
+function setDirect(v){try{if(v)localStorage.setItem('dv_direct','1');else localStorage.setItem('dv_direct','')}catch(e){}start()}
 function openDirect(){var u=crmUrl();if(u)location.href=u}
 function start(){var u=crmUrl();if(!u||!okUrl(u)){show('setup');return}
  if(!navigator.onLine){offline('Нет интернета. Показаны последние сохранённые данные.');return}
+ try{if(localStorage.getItem('dv_direct')==='1'){location.replace(u);return}}catch(e){}
  ready=false;show('fr');$('bar').classList.remove('on');$('fr').src=u+(u.indexOf('?')<0?'?':'&')+'shell=1';
  clearTimeout(timer);timer=setTimeout(function(){if(!ready)offline('CRM не ответила за 15 секунд. Если вы не вошли в Google, нажмите «Открыть CRM напрямую», войдите и вернитесь.')},15000)}
 function retry(){start()}
