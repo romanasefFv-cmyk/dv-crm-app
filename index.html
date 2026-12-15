@@ -46,7 +46,7 @@ var __dv=(function(){
  return{run:mk(),saveCfg:saveCfg,logout:logout,resetCfg:resetCfg}})();
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 </script>
-<script>(function(){window.__build='2026-12-15-a';function show(t){try{var b=document.getElementById('__err');if(!b){b=document.createElement('div');b.id='__err';b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;max-height:55vh;overflow:auto;background:#fff;color:#c0392b;border:2px solid #c0392b;border-radius:10px;padding:10px 12px;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all;box-shadow:0 8px 30px #0006';b.innerHTML='<button style="float:right;font:16px sans-serif;border:0;background:#c0392b;color:#fff;border-radius:6px;padding:4px 10px" onclick="this.parentNode.remove()">✕</button><b>Ошибка интерфейса</b> (build '+window.__build+')\n';(document.body||document.documentElement).appendChild(b)}b.appendChild(document.createTextNode('\n'+t))}catch(e){}}
+<script>(function(){window.__build='2026-12-15-b';function show(t){try{var b=document.getElementById('__err');if(!b){b=document.createElement('div');b.id='__err';b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;max-height:55vh;overflow:auto;background:#fff;color:#c0392b;border:2px solid #c0392b;border-radius:10px;padding:10px 12px;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all;box-shadow:0 8px 30px #0006';b.innerHTML='<button style="float:right;font:16px sans-serif;border:0;background:#c0392b;color:#fff;border-radius:6px;padding:4px 10px" onclick="this.parentNode.remove()">✕</button><b>Ошибка интерфейса</b> (build '+window.__build+')\n';(document.body||document.documentElement).appendChild(b)}b.appendChild(document.createTextNode('\n'+t))}catch(e){}}
 window.__show=show;window.addEventListener('error',function(e){if(e.message==='Script error.'&&!e.filename){console.warn('cross-origin script error (ignored)');return}show((e.message||e)+' ('+(e.lineno||'?')+':'+(e.colno||'?')+')')});
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;show(String(r&&r.message||r)+(r&&r.stack?'\n'+String(r.stack).split('\n').slice(0,4).join('\n'):''))})})();</script><base target="_top"><meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -2464,5 +2464,34 @@ window.addEventListener('online',function(){if(off)location.reload()});
 topMsg({type:'crm-ready'});
 })();
 (window.__ok=window.__ok||[]).push("983 cache");
+</script>
+<script>
+/* 984: «Смотреть как…» — переключение роли для предпросмотра интерфейса (только для admin). Права на сервере остаются реальными. */
+var VAS_K='dv_viewas';
+function vasReal(){return S.me&&(S.me.real_role||S.me.role)==='admin'}
+function vasGet(){try{return localStorage.getItem(VAS_K)||''}catch(e){return ''}}
+function vasApply(){if(!S.me)return;if(!S.me.real_role){S.me.real_role=S.me.role;S.me.real_caps=S.me.caps}
+ if(S.me.real_role!=='admin'){S.me.role=S.me.real_role;S.me.caps=S.me.real_caps;return}
+ if(!S.__full)Object.defineProperty(S,'__full',{value:{},writable:true,enumerable:false,configurable:true});['leads','tasks','meetings'].forEach(function(k){if(S[k]&&!S[k].__v)S.__full[k]=S[k]});
+ var F=S.__full,r=vasGet(),caps=r&&S.roleCaps&&S.roleCaps[r];
+ if(!r||!caps||r==='admin'){S.me.role='admin';S.me.caps=S.me.real_caps;['leads','tasks','meetings'].forEach(function(k){if(F[k])S[k]=F[k]});return}
+ S.me.role=r;S.me.caps=caps;
+ if(caps.indexOf('all')<0){var e=String(S.me.email||'').toLowerCase(),mine=function(x){return String(x.owner).toLowerCase()===e||String(x.created_by).toLowerCase()===e};
+  var L=(F.leads||[]).filter(mine),ids={};L.forEach(function(l){ids[l.id]=1});
+  var T=(F.tasks||[]).filter(function(t){return ids[t.lead_id]||String(t.owner).toLowerCase()===e}),M=(F.meetings||[]).filter(function(m){return ids[m.lead_id]||String(m.owner).toLowerCase()===e});
+  L.__v=T.__v=M.__v=1;S.leads=L;S.tasks=T;S.meetings=M}
+ else{['leads','tasks','meetings'].forEach(function(k){if(F[k])S[k]=F[k]})}}
+function vasSet(r){try{if(r&&r!=='admin')localStorage.setItem(VAS_K,r);else localStorage.removeItem(VAS_K)}catch(e){}
+ try{if(typeof BS!=='undefined')BS.clear()}catch(e){}vasApply();vasUi();if(!viewOk(V))V='board';var d=document.getElementById('pop');if(d)d.classList.remove('on');draw()}
+function vasOpts(){var cur=vasGet()||'admin';return (S.roles||['admin','manager','sales','agent','partner','smm']).map(function(r){return '<option value="'+r+'"'+(r===cur?' selected':'')+'>'+r+(r==='admin'?' ('+tt('я','me')+')':'')+'</option>'}).join('')}
+function vasUi(){if(!S.me||!vasReal()){var o=document.getElementById('vasbar');if(o)o.remove();var q=document.getElementById('vasnav');if(q)q.remove();return}
+ var cur=vasGet(),bar=document.getElementById('vasbar');
+ if(cur&&cur!=='admin'){if(!bar){bar=document.createElement('div');bar.id='vasbar';bar.style.cssText='position:sticky;top:0;z-index:55;background:#e8e4ff;color:#2a1f7a;padding:6px 12px;font-size:13px;display:flex;gap:10px;align-items:center';document.body.insertBefore(bar,document.body.firstChild)}
+  bar.innerHTML='<span style="flex:1">👁 '+tt('Режим просмотра: роль «','Preview as role “')+cur+tt('». Действия выполняются с вашими правами.','”. Actions run with your real permissions.')+'</span><button class="s" onclick="vasSet(\'admin\')">'+tt('Вернуться','Back')+'</button>'}else if(bar)bar.remove();
+ var bot=document.querySelector('nav .bot');if(bot&&!document.getElementById('vasnav'))bot.insertAdjacentHTML('afterbegin','<a id="vasnav" style="display:flex;gap:6px;align-items:center;cursor:default">👁 <select onchange="vasSet(this.value)" style="flex:1;background:#1c2540;color:#fff;border:1px solid #2f3a62;border-radius:6px;padding:3px">'+vasOpts()+'</select></a>');
+ var sel=document.querySelector('#vasnav select');if(sel)sel.innerHTML=vasOpts()}
+var draw9v=draw;draw=function(){try{if(S.me&&!S.__vasBusy){S.__vasBusy=1;if(vasGet()||S.me.real_role)vasApply();S.__vasBusy=0}}catch(e){S.__vasBusy=0}if(S.me&&!viewOk(V))V='board';draw9v.apply(this,arguments);try{vasUi()}catch(e){}};
+var more9v=more;more=function(){more9v();try{if(vasReal()){var p=document.getElementById('pop');if(p)p.insertAdjacentHTML('beforeend','<div style="margin-top:10px">👁 <select onchange="vasSet(this.value)" style="padding:8px;border-radius:8px">'+vasOpts()+'</select></div>')}}catch(e){}};
+(window.__ok=window.__ok||[]).push("984 viewas");
 </script>
 </body></html>
