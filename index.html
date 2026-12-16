@@ -46,7 +46,7 @@ var __dv=(function(){
  return{run:mk(),saveCfg:saveCfg,logout:logout,resetCfg:resetCfg}})();
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 </script>
-<script>(function(){window.__build='2026-12-16-a';function show(t){try{var b=document.getElementById('__err');if(!b){b=document.createElement('div');b.id='__err';b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;max-height:55vh;overflow:auto;background:#fff;color:#c0392b;border:2px solid #c0392b;border-radius:10px;padding:10px 12px;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all;box-shadow:0 8px 30px #0006';b.innerHTML='<button style="float:right;font:16px sans-serif;border:0;background:#c0392b;color:#fff;border-radius:6px;padding:4px 10px" onclick="this.parentNode.remove()">✕</button><b>Ошибка интерфейса</b> (build '+window.__build+')\n';(document.body||document.documentElement).appendChild(b)}b.appendChild(document.createTextNode('\n'+t))}catch(e){}}
+<script>(function(){window.__build='2026-12-16-b';function show(t){try{var b=document.getElementById('__err');if(!b){b=document.createElement('div');b.id='__err';b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;max-height:55vh;overflow:auto;background:#fff;color:#c0392b;border:2px solid #c0392b;border-radius:10px;padding:10px 12px;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all;box-shadow:0 8px 30px #0006';b.innerHTML='<button style="float:right;font:16px sans-serif;border:0;background:#c0392b;color:#fff;border-radius:6px;padding:4px 10px" onclick="this.parentNode.remove()">✕</button><b>Ошибка интерфейса</b> (build '+window.__build+')\n';(document.body||document.documentElement).appendChild(b)}b.appendChild(document.createTextNode('\n'+t))}catch(e){}}
 window.__show=show;window.addEventListener('error',function(e){if(e.message==='Script error.'&&!e.filename){console.warn('cross-origin script error (ignored)');return}show((e.message||e)+' ('+(e.lineno||'?')+':'+(e.colno||'?')+')')});
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;show(String(r&&r.message||r)+(r&&r.stack?'\n'+String(r.stack).split('\n').slice(0,4).join('\n'):''))})})();</script><base target="_top"><meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -856,7 +856,7 @@ async function load(parts){let r;try{r=await rpc('bootstrap',parts||null)}catch(
 <script>
 (window.__ok=window.__ok||[]).push("134 dashData");
 function dashData(){const c=S.config,L=S.leads,idx=s=>S.stages.indexOf(s),rc=(l,s)=>l.stage!=='Потерян'&&l.stage!=='Неквал'&&idx(l.stage)>=idx(s),mql=l=>+l.score>=+c.mql_score,now=Date.now(),open=L.filter(l=>!['Запуск','Потерян','Неквал'].includes(l.stage));
- const grp=k=>{const m={};L.forEach(l=>{const n=l[k]||'—',g=m[n]=m[n]||{name:n,leads:0,mql:0,meetings:0,contracts:0};g.leads++;if(mql(l))g.mql++;if(rc(l,'Встреча'))g.meetings++;if(rc(l,'Контракт'))g.contracts++});return Object.values(m).sort((a,b)=>b.leads-a.leads)};
+ const grp=k=>{const m={};L.forEach(l=>{const n=l[k]||(k==='owner'?'Без ответственного':'—'),g=m[n]=m[n]||{name:n,leads:0,mql:0,meetings:0,contracts:0};g.leads++;if(mql(l))g.mql++;if(rc(l,'Встреча'))g.meetings++;if(rc(l,'Контракт'))g.contracts++});return Object.values(m).sort((a,b)=>b.leads-a.leads)};
  return{totals:{leads:L.length,pipeline:open.reduce((a,l)=>a+(+l.est_budget||0),0),mql:L.filter(mql).length,meetings:L.filter(l=>rc(l,'Встреча')).length,qualified:L.filter(l=>rc(l,'Квалифицирован')).length,proposals:L.filter(l=>rc(l,'Предложение')).length,contracts:L.filter(l=>rc(l,'Контракт')).length},byChannel:grp('channel'),byOwner:grp('owner'),
  sla:open.filter(l=>l.stage==='Новый'&&now-new Date(l.created)>c.sla_hours*36e5).map(l=>l.id),stale:open.filter(l=>l.stage!=='Новый'&&now-new Date(l.last_touch)>c.stale_days*864e5).map(l=>l.id),overdue:S.tasks.filter(t=>t.status!=='done'&&new Date(t.due)<new Date()).map(t=>t.id)}}
 </script>
@@ -1257,7 +1257,7 @@ var draw1=draw;draw=function(){draw1();badgeDraw()};
 var SEEN=null;
 async function pollLeads(){if(document.hidden||!S.me)return;var f=document.activeElement;try{var r=await rpc('bootstrap',['leads']);if(!Array.isArray(r.leads))return;var old=new Set((S.leads||[]).map(function(l){return l.id}));var fresh=r.leads.filter(function(l){return!old.has(l.id)&&l.stage==='Новый'});
   var changed=r.leads.length!==old.size||fresh.length>0;S.leads=r.leads;badgeDraw();if(fresh.length){toast(tt('Новый лид: ','New lead: ')+(fresh[0].company||fresh[0].contact||fresh[0].email)+(fresh.length>1?' +'+(fresh.length-1):''))}
-  if(changed){if(V==='dash')dashNew();else if(V==='board'&&!(f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName))&&!$('#dr').classList.contains('on'))draw()}}catch(e){}}
+  if(changed){if(V==='dash')dash();else if(V==='board'&&!(f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName))&&!$('#dr').classList.contains('on'))draw()}}catch(e){}}
 setInterval(pollLeads,90000);document.addEventListener('visibilitychange',function(){if(!document.hidden)pollLeads()});
 EN.set('Требует внимания','Needs attention');EN.set('Макет КП','Proposal preview');EN.set('Email в подписи КП','Email in proposal footer');EN.set('Закрыть','Close');
 </script>
@@ -2464,6 +2464,20 @@ window.addEventListener('online',function(){if(off)location.reload()});
 topMsg({type:'crm-ready'});
 })();
 (window.__ok=window.__ok||[]).push("983 cache");
+</script>
+<script>
+/* дашборд: новые лиды, лиды по этапам */
+var dashNewK=dashNew;dashNew=function(){dashNewK();dashStages()};
+function dashStages(){var v=$('#view'),k=v&&v.querySelector('.kpis');if(!k)return;v.querySelectorAll('#dsg,.dkx').forEach(function(o){o.remove()});
+ var L=(S.leads||[]).filter(function(l){return l.archived!=='1'&&l.hidden!=='1'}),st=S.stages||[],t0=new Date();t0.setHours(0,0,0,0);
+ var nw=L.filter(function(l){return l.stage==='Новый'}).length,td=L.filter(function(l){return new Date(l.created)>=t0}).length,un=L.filter(function(l){return!l.owner&&['Потерян','Неквал'].indexOf(l.stage)<0}).length;
+ var kc=function(t,n,w){return '<div class="card kpi dkx"'+(w?' style="border-color:#e8890c"':'')+'><small>'+t+'</small><div>'+n+'</div></div>'};
+ k.insertAdjacentHTML('afterbegin',kc(tt('Новые (необработанные)','New (unprocessed)'),nw,nw>0)+kc(tt('Добавлено сегодня','Added today'),td)+kc(tt('Без ответственного','Unassigned'),un,un>0));
+ var cnt=st.map(function(s){return L.filter(function(l){return l.stage===s}).length}),mx=Math.max(1,Math.max.apply(null,cnt)),other=L.filter(function(l){return st.indexOf(l.stage)<0}).length;
+ var col=function(i){try{return SCOL[i%SCOL.length]}catch(e){return'#5b4bff'}};
+ var h='<div class="card" id="dsg" style="margin:0 0 12px"><b>'+tt('Лиды по этапам','Leads by stage')+'</b>'+st.map(function(s,i){return '<div class="fn"><span>'+esc(s)+'</span><div class="b"><i style="width:'+cnt[i]/mx*100+'%;background:'+col(i)+'"></i></div><em>'+cnt[i]+'</em></div>'}).join('')+(other?'<div class="fn"><span>'+tt('Другой этап','Other stage')+'</span><div class="b"><i style="width:'+other/mx*100+'%;background:#8b93a7"></i></div><em>'+other+'</em></div>':'')+'</div>';
+ k.insertAdjacentHTML('afterend',h)}
+(window.__ok=window.__ok||[]).push("986 dash new");
 </script>
 <!--KB-BEGIN--><script>
 /* База знаний: Wiki и фичер-лист DeV_Vision (данные из tools/kb/*.md, собирается tools/gen_kb.py) */

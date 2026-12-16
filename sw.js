@@ -1,5 +1,5 @@
 /* Service worker приложения: кеширует интерфейс, чтобы он открывался мгновенно и без сети. Данные CRM кеширует сама CRM (localStorage). */
-const V = 'dvcrm-app-v11', FILES = ['./', './index.html', './manifest.webmanifest', './config.js', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const V = 'dvcrm-app-v12', FILES = ['./', './index.html', './manifest.webmanifest', './config.js', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
