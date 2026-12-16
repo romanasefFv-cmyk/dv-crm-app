@@ -46,7 +46,7 @@ var __dv=(function(){
  return{run:mk(),saveCfg:saveCfg,logout:logout,resetCfg:resetCfg}})();
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 </script>
-<script>(function(){window.__build='2026-12-16-b';function show(t){try{var b=document.getElementById('__err');if(!b){b=document.createElement('div');b.id='__err';b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;max-height:55vh;overflow:auto;background:#fff;color:#c0392b;border:2px solid #c0392b;border-radius:10px;padding:10px 12px;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all;box-shadow:0 8px 30px #0006';b.innerHTML='<button style="float:right;font:16px sans-serif;border:0;background:#c0392b;color:#fff;border-radius:6px;padding:4px 10px" onclick="this.parentNode.remove()">✕</button><b>Ошибка интерфейса</b> (build '+window.__build+')\n';(document.body||document.documentElement).appendChild(b)}b.appendChild(document.createTextNode('\n'+t))}catch(e){}}
+<script>(function(){window.__build='2026-12-16-c';function show(t){try{var b=document.getElementById('__err');if(!b){b=document.createElement('div');b.id='__err';b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;max-height:55vh;overflow:auto;background:#fff;color:#c0392b;border:2px solid #c0392b;border-radius:10px;padding:10px 12px;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all;box-shadow:0 8px 30px #0006';b.innerHTML='<button style="float:right;font:16px sans-serif;border:0;background:#c0392b;color:#fff;border-radius:6px;padding:4px 10px" onclick="this.parentNode.remove()">✕</button><b>Ошибка интерфейса</b> (build '+window.__build+')\n';(document.body||document.documentElement).appendChild(b)}b.appendChild(document.createTextNode('\n'+t))}catch(e){}}
 window.__show=show;window.addEventListener('error',function(e){if(e.message==='Script error.'&&!e.filename){console.warn('cross-origin script error (ignored)');return}show((e.message||e)+' ('+(e.lineno||'?')+':'+(e.colno||'?')+')')});
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;show(String(r&&r.message||r)+(r&&r.stack?'\n'+String(r.stack).split('\n').slice(0,4).join('\n'):''))})})();</script><base target="_top"><meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -2478,6 +2478,17 @@ function dashStages(){var v=$('#view'),k=v&&v.querySelector('.kpis');if(!k)retur
  var h='<div class="card" id="dsg" style="margin:0 0 12px"><b>'+tt('Лиды по этапам','Leads by stage')+'</b>'+st.map(function(s,i){return '<div class="fn"><span>'+esc(s)+'</span><div class="b"><i style="width:'+cnt[i]/mx*100+'%;background:'+col(i)+'"></i></div><em>'+cnt[i]+'</em></div>'}).join('')+(other?'<div class="fn"><span>'+tt('Другой этап','Other stage')+'</span><div class="b"><i style="width:'+other/mx*100+'%;background:#8b93a7"></i></div><em>'+other+'</em></div>':'')+'</div>';
  k.insertAdjacentHTML('afterend',h)}
 (window.__ok=window.__ok||[]).push("986 dash new");
+</script>
+<script>
+(window.__ok=window.__ok||[]).push("987 lead meta2");
+function lm2List(k,def){return String((S.config&&S.config[k])||def).split(/[|\n]/).map(function(x){return x.trim()}).filter(Boolean)}
+var LM2={lead_type:['Тип лида','Запрос|Возможность|На проработку','lead_types'],sub_status:['Подстатус','Предложена встреча|Запрошены детали|Детали отправлены|Встреча назначена|Ждём ответа','sub_statuses'],ice_status:['Статус ICE','Запрос отправлен в ICE|Инвайт на встречу отправлен через ICE|Встреча в ICE подтверждена|Отклонено в ICE','ice_statuses']};
+async function lm2Set(id,f,v){await run(rpc('patchLead',id,f,v),tt('Сохранено','Saved'));var l=lead(id);if(l)l[f]=v;draw()}
+function lm2Draw(id){var l=lead(id),d=$('#dr');if(!l||!d||d.dataset.id!==id)return;var o=d.querySelector('.lmeta2');if(o)o.remove();
+ var h='<div class="lmeta"><span style="display:contents"></span>'+Object.keys(LM2).map(function(f){var m=LM2[f];return '<span><label>'+m[0]+'</label><br><select onchange="lm2Set(\''+id+'\',\''+f+'\',this.value)">'+lnOpts(lm2List(m[2],m[1]),l[f]||'','— '+tt('не указан','not set')+' —')+'</select></span>'}).join('')+'</div>';
+ h=h.replace('class="lmeta"','class="lmeta lmeta2"');var det=d.querySelector('details.ldet');if(det)det.insertAdjacentHTML('beforebegin',h);else{var a=d.querySelector('.lmeta:not(.lmeta2)');if(a)a.insertAdjacentHTML('afterend',h);else{var x=d.querySelector(':scope > .xbar');if(x)x.insertAdjacentHTML('afterend',h)}}}
+var openLead3k=openLead;openLead=async function(id){await openLead3k(id);lm2Draw(id);setTimeout(function(){lm2Draw(id)},400)};
+Object.keys(LM2).forEach(function(f){COLS[f]=[LM2[f][0],function(l){return l[f]?'<span class="chip">'+esc(l[f])+'</span>':'<span style="color:var(--mute)">—</span>'}]});
 </script>
 <!--KB-BEGIN--><script>
 /* База знаний: Wiki и фичер-лист DeV_Vision (данные из tools/kb/*.md, собирается tools/gen_kb.py) */
