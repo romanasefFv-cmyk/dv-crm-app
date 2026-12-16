@@ -46,7 +46,7 @@ var __dv=(function(){
  return{run:mk(),saveCfg:saveCfg,logout:logout,resetCfg:resetCfg}})();
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 </script>
-<script>(function(){window.__build='2026-12-16-c';function show(t){try{var b=document.getElementById('__err');if(!b){b=document.createElement('div');b.id='__err';b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;max-height:55vh;overflow:auto;background:#fff;color:#c0392b;border:2px solid #c0392b;border-radius:10px;padding:10px 12px;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all;box-shadow:0 8px 30px #0006';b.innerHTML='<button style="float:right;font:16px sans-serif;border:0;background:#c0392b;color:#fff;border-radius:6px;padding:4px 10px" onclick="this.parentNode.remove()">✕</button><b>Ошибка интерфейса</b> (build '+window.__build+')\n';(document.body||document.documentElement).appendChild(b)}b.appendChild(document.createTextNode('\n'+t))}catch(e){}}
+<script>(function(){window.__build='2026-12-16-d';function show(t){try{var b=document.getElementById('__err');if(!b){b=document.createElement('div');b.id='__err';b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;max-height:55vh;overflow:auto;background:#fff;color:#c0392b;border:2px solid #c0392b;border-radius:10px;padding:10px 12px;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all;box-shadow:0 8px 30px #0006';b.innerHTML='<button style="float:right;font:16px sans-serif;border:0;background:#c0392b;color:#fff;border-radius:6px;padding:4px 10px" onclick="this.parentNode.remove()">✕</button><b>Ошибка интерфейса</b> (build '+window.__build+')\n';(document.body||document.documentElement).appendChild(b)}b.appendChild(document.createTextNode('\n'+t))}catch(e){}}
 window.__show=show;window.addEventListener('error',function(e){if(e.message==='Script error.'&&!e.filename){console.warn('cross-origin script error (ignored)');return}show((e.message||e)+' ('+(e.lineno||'?')+':'+(e.colno||'?')+')')});
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;show(String(r&&r.message||r)+(r&&r.stack?'\n'+String(r.stack).split('\n').slice(0,4).join('\n'):''))})})();</script><base target="_top"><meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -2489,6 +2489,11 @@ function lm2Draw(id){var l=lead(id),d=$('#dr');if(!l||!d||d.dataset.id!==id)retu
  h=h.replace('class="lmeta"','class="lmeta lmeta2"');var det=d.querySelector('details.ldet');if(det)det.insertAdjacentHTML('beforebegin',h);else{var a=d.querySelector('.lmeta:not(.lmeta2)');if(a)a.insertAdjacentHTML('afterend',h);else{var x=d.querySelector(':scope > .xbar');if(x)x.insertAdjacentHTML('afterend',h)}}}
 var openLead3k=openLead;openLead=async function(id){await openLead3k(id);lm2Draw(id);setTimeout(function(){lm2Draw(id)},400)};
 Object.keys(LM2).forEach(function(f){COLS[f]=[LM2[f][0],function(l){return l[f]?'<span class="chip">'+esc(l[f])+'</span>':'<span style="color:var(--mute)">—</span>'}]});
+</script>
+<script>
+(window.__ok=window.__ok||[]).push("988 rescore");
+async function rescoreGo(){var r=await run(rpc('rescoreAll'),tt('Скоринг пересчитан','Scores recalculated'));try{await load(['leads'])}catch(e){}draw()}
+var dashNewR=dashNew;dashNew=function(){dashNewR();var k=document.querySelector('.kpis');if(k&&!document.getElementById('rsc')&&S.me&&['admin','manager','sales','smm'].indexOf(S.me.role)>=0)k.insertAdjacentHTML('beforebegin','<div style="margin:0 0 8px"><button id="rsc" class="s g" onclick="rescoreGo()">↻ '+tt('Пересчитать скоринг (ищут платформу = 100)','Recalculate scores (looking for platform = 100)')+'</button></div>')};
 </script>
 <!--KB-BEGIN--><script>
 /* База знаний: Wiki и фичер-лист DeV_Vision (данные из tools/kb/*.md, собирается tools/gen_kb.py) */
