@@ -46,7 +46,7 @@ var __dv=(function(){
  return{run:mk(),saveCfg:saveCfg,logout:logout,resetCfg:resetCfg}})();
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 </script>
-<script>(function(){window.__build='2026-12-18-i';function show(t){try{var b=document.getElementById('__err');if(!b){b=document.createElement('div');b.id='__err';b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;max-height:55vh;overflow:auto;background:#fff;color:#c0392b;border:2px solid #c0392b;border-radius:10px;padding:10px 12px;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all;box-shadow:0 8px 30px #0006';b.innerHTML='<button style="float:right;font:16px sans-serif;border:0;background:#c0392b;color:#fff;border-radius:6px;padding:4px 10px" onclick="this.parentNode.remove()">✕</button><b>Ошибка интерфейса</b> (build '+window.__build+')\n';(document.body||document.documentElement).appendChild(b)}b.appendChild(document.createTextNode('\n'+t))}catch(e){}}
+<script>(function(){window.__build='2026-12-18-k';function show(t){try{var b=document.getElementById('__err');if(!b){b=document.createElement('div');b.id='__err';b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;max-height:55vh;overflow:auto;background:#fff;color:#c0392b;border:2px solid #c0392b;border-radius:10px;padding:10px 12px;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all;box-shadow:0 8px 30px #0006';b.innerHTML='<button style="float:right;font:16px sans-serif;border:0;background:#c0392b;color:#fff;border-radius:6px;padding:4px 10px" onclick="this.parentNode.remove()">✕</button><b>Ошибка интерфейса</b> (build '+window.__build+')\n';(document.body||document.documentElement).appendChild(b)}b.appendChild(document.createTextNode('\n'+t))}catch(e){}}
 window.__show=show;window.addEventListener('error',function(e){if(e.message==='Script error.'&&!e.filename){console.warn('cross-origin script error (ignored)');return}show((e.message||e)+' ('+(e.lineno||'?')+':'+(e.colno||'?')+')')});
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;show(String(r&&r.message||r)+(r&&r.stack?'\n'+String(r.stack).split('\n').slice(0,4).join('\n'):''))})})();</script><base target="_top"><meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -740,7 +740,7 @@ let B={ids:new Set(),via:'email',f:{stage:'',channel:'',owner:'',min:0},subj:'',
 <script>
 (window.__ok=window.__ok||[]).push("113 fillT");
 function ownerName(l){var u=S.users.find(function(x){return x.email===l.owner});return u?u.name:(l.owner||'')}
-function fillT(t,l){var cm={dates:S.config.ice_dates,stand:S.config.ice_stand,booking:S.config.booking_link,tg:S.config.tg_contact,reg:S.config.ice_reg};return String(t).replace(/\{\{(\w+)\}\}/g,function(m,k){if(cm[k]!==undefined)return cm[k]||'';if(k==='files')return m;if(k==='first')return (l.contact||'').split(' ')[0];if(k==='me')return S.me.name;if(k==='owner')return ownerName(l);return l[k]||''})}
+function fillT(t,l){var cm={dates:S.config.ice_dates,stand:S.config.ice_stand,booking:S.config.booking_link,tg:S.config.tg_contact,reg:S.config.ice_reg};return String(t).replace(/\{\{(\w+)\}\}/g,function(m,k){if(cm[k]!==undefined)return cm[k]||'';if(k==='files')return m;if(k==='first')return (l.contact||'').split(' ')[0];if(k==='me')return S.me.name;if(k==='owner')return ownerName(l);var v=String(l[k]==null?'':l[k]).trim();if(/^[-–—.\s]*$/.test(v))v='';if(!v&&k==='company')v=String(l.contact||'').trim();return v})}
 </script>
 <script>
 (window.__ok=window.__ok||[]).push("114 bulkList");
@@ -2591,6 +2591,17 @@ var mv9d=mv;mv=async function(id,s){var l=lead(id);if(l&&DEADS.indexOf(s)>=0&&l.
 function dr0(){var d=$('#dr');return d&&d.classList.contains('on')}
 var qaRework9s=qaRework;qaRework=function(id){qaRework9s(id);try{var st=document.querySelector('#dr #st'),l=lead(id);if(st&&l&&st.value!==l.stage)st.value=l.stage}catch(e){}};
 var rejGo9=rejGo;rejGo=function(){if(typeof RJ!=='undefined'&&!RJ.reason)RJ.reason='Не указана';return rejGo9.apply(this,arguments)};
+</script>
+<script>
+(window.__ok=window.__ok||[]).push("995 write via channel");
+(function(){var st=document.createElement('style');st.textContent='.lqch{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;margin:8px 0 2px}.lqch .lbl{width:100%;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}.lqch button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:8px 14px;background:var(--panel);color:var(--ink);border:1px solid var(--acc);border-radius:10px;flex:1 1 150px;min-width:0}.lqch button b{font-size:13.5px}.lqch button small{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}.lqch button:hover{background:var(--acc2)}';document.head.appendChild(st)})();
+function chWrite(id,ch){var l=lead(id);if(!l||typeof C==='undefined'||C.id!==id)return;if(QA.ch!==ch){C.tpl='';C.body='';C.subj=''}QA.ch=ch;C.ch=ch;qaReply(id);var c=document.querySelector('#dr .lcomp');if(c)try{c.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}}
+function chWriteDraw(id){var l=lead(id),q=document.querySelector('#dr .lqa');if(!l||!q||q.querySelector('.lqch'))return;
+ var defs=[['email','✉ Email',l.email||''],['telegram','✈ Telegram',l.telegram?'@'+String(l.telegram).replace(/^@/,''):''],['whatsapp','💬 WhatsApp',l.whatsapp||l.phone||'']].filter(function(x){return x[2]});
+ if(!defs.length||l.dnc==='yes')return;var d=document.createElement('div');d.className='lqch';
+ d.innerHTML='<span class="lbl">'+tt('Написать клиенту — выберите канал','Write to the client')+'</span>'+defs.map(function(x){return '<button type="button" data-c="'+x[0]+'" onclick="chWrite(\''+id+'\',this.dataset.c)"><b>'+x[1]+'</b><small>'+esc(x[2])+'</small></button>'}).join('');
+ var bar=q.querySelector('.lqbar');if(bar)bar.before(d);else q.appendChild(d)}
+var qaRework9w=qaRework;qaRework=function(id){qaRework9w(id);try{chWriteDraw(id)}catch(e){console.error(e)}};
 </script>
 <!--KB-BEGIN--><script>
 /* База знаний: Wiki и фичер-лист DeV_Vision (данные из tools/kb/*.md, собирается tools/gen_kb.py) */
