@@ -46,7 +46,7 @@ var __dv=(function(){
  return{run:mk(),saveCfg:saveCfg,logout:logout,resetCfg:resetCfg}})();
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 </script>
-<script>(function(){window.__build='2026-12-18-k';function show(t){try{var b=document.getElementById('__err');if(!b){b=document.createElement('div');b.id='__err';b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;max-height:55vh;overflow:auto;background:#fff;color:#c0392b;border:2px solid #c0392b;border-radius:10px;padding:10px 12px;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all;box-shadow:0 8px 30px #0006';b.innerHTML='<button style="float:right;font:16px sans-serif;border:0;background:#c0392b;color:#fff;border-radius:6px;padding:4px 10px" onclick="this.parentNode.remove()">✕</button><b>Ошибка интерфейса</b> (build '+window.__build+')\n';(document.body||document.documentElement).appendChild(b)}b.appendChild(document.createTextNode('\n'+t))}catch(e){}}
+<script>(function(){window.__build='2026-12-18-l';function show(t){try{var b=document.getElementById('__err');if(!b){b=document.createElement('div');b.id='__err';b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;max-height:55vh;overflow:auto;background:#fff;color:#c0392b;border:2px solid #c0392b;border-radius:10px;padding:10px 12px;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all;box-shadow:0 8px 30px #0006';b.innerHTML='<button style="float:right;font:16px sans-serif;border:0;background:#c0392b;color:#fff;border-radius:6px;padding:4px 10px" onclick="this.parentNode.remove()">✕</button><b>Ошибка интерфейса</b> (build '+window.__build+')\n';(document.body||document.documentElement).appendChild(b)}b.appendChild(document.createTextNode('\n'+t))}catch(e){}}
 window.__show=show;window.addEventListener('error',function(e){if(e.message==='Script error.'&&!e.filename){console.warn('cross-origin script error (ignored)');return}show((e.message||e)+' ('+(e.lineno||'?')+':'+(e.colno||'?')+')')});
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;show(String(r&&r.message||r)+(r&&r.stack?'\n'+String(r.stack).split('\n').slice(0,4).join('\n'):''))})})();</script><base target="_top"><meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -2605,9 +2605,9 @@ var qaRework9w=qaRework;qaRework=function(id){qaRework9w(id);try{chWriteDraw(id)
 </script>
 <!--KB-BEGIN--><script>
 /* База знаний: Wiki и фичер-лист DeV_Vision (данные из tools/kb/*.md, собирается tools/gen_kb.py) */
-var KBW=null,KBF=null,KBU={},KBERR='';
-try{var kc=JSON.parse(localStorage.getItem('dv_kb')||'null');if(kc&&kc.wiki){KBW=kc.wiki;KBF=kc.features;KBU=kc.urls||{}}}catch(e){}
-function kbLoad(force,cb){rpc(force?'kbRefresh':'kbData').then(function(d){KBW=d.wiki;KBF=d.features;KBU=d.urls||{};KBS=null;KBERR='';try{localStorage.setItem('dv_kb',JSON.stringify(d))}catch(e){}cb&&cb()}).catch(function(e){KBERR=(e&&e.message)||String(e);cb&&cb()})}
+var KBW=null,KBWE='',KBF=null,KBU={},KBERR='',KBL=(function(){try{return localStorage.getItem('dv_kbl')||''}catch(e){return ''}})();
+try{var kc=JSON.parse(localStorage.getItem('dv_kb')||'null');if(kc&&kc.wiki){KBW=kc.wiki;KBWE=kc.wiki_en||'';KBF=kc.features;KBU=kc.urls||{}}}catch(e){}
+function kbLoad(force,cb){rpc(force?'kbRefresh':'kbData').then(function(d){KBW=d.wiki;KBWE=d.wiki_en||'';KBF=d.features;KBU=d.urls||{};KBS=null;KBERR='';try{localStorage.setItem('dv_kb',JSON.stringify(d))}catch(e){}cb&&cb()}).catch(function(e){KBERR=(e&&e.message)||String(e);cb&&cb()})}
 function kbWait(){var el=$('#view');el.innerHTML='<div class="card"><div class="empty">'+(KBERR?esc(KBERR):tt('Загрузка…','Loading…'))+'</div></div>'}
 function kbBar(){return '<div class="bar" style="margin:0 0 10px;gap:8px">'+(KBU.doc&&V==='kbw'?'<a class="s g" style="padding:6px 10px;border-radius:8px;background:var(--acc2);text-decoration:none;color:var(--acc);font-size:12.5px" target="_blank" rel="noopener" href="'+esc(KBU.doc)+'">Google Doc ↗</a>':'')+(KBU.sheet&&V==='kbf'?'<a class="s g" style="padding:6px 10px;border-radius:8px;background:var(--acc2);text-decoration:none;color:var(--acc);font-size:12.5px" target="_blank" rel="noopener" href="'+esc(KBU.sheet)+'">Google Sheet ↗</a>':'')+'<button class="s g" onclick="kbReload()">⟳ '+tt('Обновить','Refresh')+'</button></div>'}
 function kbReload(){kbLoad(true,function(){draw()});toast(tt('Обновляю из Google…','Refreshing…'))}
@@ -2623,14 +2623,17 @@ function kbMd(md){var L=md.split('\n'),o=[],i=0,ul=0;function cu(){if(ul){o.push
   i++}
  cu();return o.join('')}
 var KBS=null;
-function kbSecs(){if(KBS)return KBS;var parts=KBW.split(/\n(?=## )/),t='';KBS=[];parts.forEach(function(p,ix){if(ix===0&&/^# /.test(p)){return}var m=/^## (.+)\n?/.exec(p);if(!m)return;var body=p.slice(m[0].length);KBS.push({id:'kbs'+KBS.length,title:m[1],html:kbMd(body),text:(m[1]+' '+body).toLowerCase()})});return KBS}
+function kbLang(){return(KBL==='en'||KBL==='ru')?KBL:(typeof LANG!=='undefined'&&LANG==='en'?'en':'ru')}
+var KBSL='';
+function kbSecs(){var en=kbLang()==='en'&&KBWE,lk=en?'en':'ru';if(KBS&&KBSL===lk)return KBS;KBSL=lk;var parts=(en?KBWE:KBW).split(/\n(?=## )/),t='';KBS=[];parts.forEach(function(p,ix){if(ix===0&&/^# /.test(p)){return}var m=/^## (.+)\n?/.exec(p);if(!m)return;var body=p.slice(m[0].length);KBS.push({id:'kbs'+KBS.length,title:m[1],html:kbMd(body),text:(m[1]+' '+body).toLowerCase()})});return KBS}
 var KBQ='';
 function kbWiki(){var el=$('#view');if(!KBW){kbWait();kbLoad(false,function(){if(V==='kbw')draw()});return}var S0=kbSecs();
- el.innerHTML='<div class="kbh"><h2 style="margin:0">Wiki <small style="color:var(--mute);font-weight:400">DeV_Vision</small></h2><input id="kbq" type="search" placeholder="'+tt('Поиск по wiki','Search wiki')+'" value="'+esc(KBQ)+'" style="max-width:320px"></div>'+
+ el.innerHTML='<div class="kbh"><h2 style="margin:0">Wiki <small style="color:var(--mute);font-weight:400">DeV_Vision</small></h2>'+(KBWE?'<span id="kbl" style="display:flex;gap:4px">'+['ru','en'].map(function(x){return '<button class="s'+(kbLang()===x?' on':'')+'" data-l="'+x+'" style="'+(kbLang()===x?'background:var(--acc);color:#fff':'')+'">'+x.toUpperCase()+'</button>'}).join('')+'</span>':'')+(KBU.doc?'<a class="s g" style="font-size:12.5px;text-decoration:none;color:var(--acc)" target="_blank" rel="noopener" href="'+esc(kbLang()==="en"&&KBU.doc_en?KBU.doc_en:KBU.doc)+'">Google Doc ↗</a>':'')+'<input id="kbq" type="search" placeholder="'+tt('Поиск по wiki','Search wiki')+'" value="'+esc(KBQ)+'" style="max-width:320px"></div>'+
  '<div class="kbtoc" id="kbtoc">'+S0.map(function(s){return '<a href="#" data-kb="'+s.id+'">'+esc(s.title)+'</a>'}).join('')+'</div><div id="kbb"></div>';
  function paint(){var q=KBQ.trim().toLowerCase(),sh=S0.filter(function(s){return!q||s.text.indexOf(q)>=0});$('#kbb').innerHTML=sh.length?sh.map(function(s){return '<section class="card kbs" id="'+s.id+'"><h3>'+esc(s.title)+'</h3>'+s.html+'</section>'}).join(''):'<div class="card"><div class="empty">'+tt('Ничего не найдено','Nothing found')+'</div></div>';
   var t=$('#kbtoc');if(t)t.querySelectorAll('a').forEach(function(a){a.style.display=sh.some(function(s){return s.id===a.dataset.kb})?'':'none'})}
  paint();$('#kbq').oninput=function(){KBQ=this.value;paint()};
+ var kl=$('#kbl');if(kl)kl.onclick=function(e){var b=e.target.closest('button[data-l]');if(!b)return;KBL=b.dataset.l;try{localStorage.setItem('dv_kbl',KBL)}catch(x){}KBS=null;kbWiki()};
  $('#kbtoc').onclick=function(e){var a=e.target.closest('a[data-kb]');if(!a)return;e.preventDefault();var s=document.getElementById(a.dataset.kb);if(s)s.scrollIntoView({behavior:'smooth',block:'start'})}}
 var KBFS={q:'',m:'',p:'',f:'',a:'',s:''};
 function kbUniq(k){var u=[];KBF.rows.forEach(function(r){if(u.indexOf(r[k])<0)u.push(r[k])});return u}
