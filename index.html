@@ -53,7 +53,7 @@ var __dv=(function(){
  return{run:mk(),saveCfg:saveCfg,logout:logout,resetCfg:resetCfg}})();
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 </script>
-<script>(function(){window.__build='2026-12-21-b';function show(t){try{var b=document.getElementById('__err');if(!b){b=document.createElement('div');b.id='__err';b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;max-height:55vh;overflow:auto;background:#fff;color:#c0392b;border:2px solid #c0392b;border-radius:10px;padding:10px 12px;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all;box-shadow:0 8px 30px #0006';b.innerHTML='<button style="float:right;font:16px sans-serif;border:0;background:#c0392b;color:#fff;border-radius:6px;padding:4px 10px" onclick="this.parentNode.remove()">✕</button><b>Ошибка интерфейса</b> (build '+window.__build+')\n';(document.body||document.documentElement).appendChild(b)}b.appendChild(document.createTextNode('\n'+t))}catch(e){}}
+<script>(function(){window.__build='2026-12-21-c';function show(t){try{var b=document.getElementById('__err');if(!b){b=document.createElement('div');b.id='__err';b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;max-height:55vh;overflow:auto;background:#fff;color:#c0392b;border:2px solid #c0392b;border-radius:10px;padding:10px 12px;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all;box-shadow:0 8px 30px #0006';b.innerHTML='<button style="float:right;font:16px sans-serif;border:0;background:#c0392b;color:#fff;border-radius:6px;padding:4px 10px" onclick="this.parentNode.remove()">✕</button><b>Ошибка интерфейса</b> (build '+window.__build+')\n';(document.body||document.documentElement).appendChild(b)}b.appendChild(document.createTextNode('\n'+t))}catch(e){}}
 window.__show=show;window.addEventListener('error',function(e){if(e.message==='Script error.'&&!e.filename){console.warn('cross-origin script error (ignored)');return}show((e.message||e)+' ('+(e.lineno||'?')+':'+(e.colno||'?')+')')});
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;show(String(r&&r.message||r)+(r&&r.stack?'\n'+String(r.stack).split('\n').slice(0,4).join('\n'):''))})})();</script><base target="_top"><meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -2646,6 +2646,29 @@ var qaRework9w=qaRework;qaRework=function(id){qaRework9w(id);try{chWriteDraw(id)
    if(total>shown){var b=document.createElement('button');b.className='s g';b.style.cssText='width:100%;margin:2px 0 8px';b.textContent=(LANG==='en'?'Show more (':'Показать ещё (')+(total-shown)+')';b.onclick=function(){KC[s]=(KC[s]||CAP0)+60;res()};col.appendChild(b)}})}catch(e){}};
 })();
 (window.__ok=window.__ok||[]).push("987 perf");
+</script>
+<script>
+/* 988 План: быстро двигать сроки и править задачи прямо в списке */
+(function(){var st=document.createElement('style');st.textContent='.plk .pdt{display:inline-flex;align-items:center;gap:3px;margin-left:auto}.plk .pdt input[type=date]{width:128px;padding:3px 6px;font-size:12.5px}.plk .pdt button{padding:2px 7px;font-size:11.5px;border-radius:6px;background:var(--acc2);color:var(--acc);border:0;cursor:pointer;line-height:1.5}.plk .pdt button:hover{background:var(--acc);color:#fff}.plk .pdt.r input{border-color:var(--bad);color:var(--bad)}.plk .plo{width:112px;padding:3px 6px;font-size:12px}.plk .plpr{width:auto;padding:3px 6px;font-size:12px}.plsec .plsb{margin-left:auto;display:inline-flex;gap:6px}.plsec .plsb button{padding:3px 9px;font-size:12px;border-radius:7px;background:var(--acc2);color:var(--acc);border:0;cursor:pointer}.plsec .plsb button:hover{background:var(--acc);color:#fff}';document.head.appendChild(st)})();
+function plIso(ms){return new Date(ms).toISOString().slice(0,10)}
+function plFind(id){return(PL.rows||[]).find(function(x){return x.id===id})}
+function plMv(id,d){var r=plFind(id);if(!r)return;var b=isNaN(plMs(r.due))?plToday():plMs(r.due),due=plIso(b+d*864e5),start=r.start&&!isNaN(plMs(r.start))?plIso(plMs(r.start)+d*864e5):due;plPatch(id,{start:start,due:due},plFmt(due))}
+function plDue(id,v){var r=plFind(id);if(!r||!v)return;var p={due:v};if(!r.start||r.start>v)p.start=v;plPatch(id,p,plFmt(v))}
+function plOwn(id,v){var r=plFind(id);if(!r||r.owner===v.trim())return;plPatch(id,{owner:v.trim()},'Ответственный: '+(v.trim()||'—'))}
+function plPr(id,v){plPatch(id,{prio:v},v)}
+function plAll(kind){var td=plToday(),to=kind==='today'?td:kind==='tomorrow'?td+864e5:td+7*864e5,rows=plFilt().filter(function(r){return r.status!=='Готово'&&plOver(r)});if(!rows.length)return;
+ if(!confirm('Перенести '+rows.length+' просроченных задач на '+plFmt(plIso(to))+'?'))return;
+ rows.forEach(function(r){var p={due:plIso(to)};if(!r.start||r.start>p.due)p.start=p.due;plPatch(r.id,p)});toast('Перенесено: '+rows.length)}
+plRow=function(r){var rl=plRel(r),pc=r.prio==='Критический'?'r':r.prio==='Высокий'?'w':'',done=r.status==='Готово',id=esc(r.id);
+ var dt=done?'<span class="pld">'+plFmt(r.due)+'</span>':'<span class="pdt'+(plOver(r)?' r':'')+'" title="'+esc(rl[1])+'"><button data-id="'+id+'" onclick="plMv(this.dataset.id,-1)" title="Сдвинуть на день раньше">−1д</button><input type="date" value="'+esc(r.due)+'" data-id="'+id+'" onchange="plDue(this.dataset.id,this.value)"><button data-id="'+id+'" onclick="plMv(this.dataset.id,1)" title="Сдвинуть (старт и срок) на день">+1д</button><button data-id="'+id+'" onclick="plMv(this.dataset.id,7)" title="Сдвинуть на неделю">+1н</button></span>';
+ return '<div class="plk"><button class="plck'+(done?' on':'')+'" title="Готово / вернуть в работу" data-id="'+id+'" onclick="plTog(this.dataset.id)">✓</button><span class="plid">'+id+'</span>'+
+ '<b class="pltt" data-pop data-id="'+id+'" onclick="plEdit(this.dataset.id)">'+(r.crit==='Да'?'<span style="color:var(--bad)" title="Критический путь">★</span> ':'')+esc(r.title)+'</b>'+
+ '<span class="pill">'+esc(r.dir)+'</span>'+
+ '<select class="plpr pill '+pc+'" data-id="'+id+'" onchange="plPr(this.dataset.id,this.value)" title="Приоритет">'+PLP.map(function(x){return '<option'+(x===(r.prio||'Средний')?' selected':'')+'>'+x+'</option>'}).join('')+'</select>'+
+ '<input class="plo" list="plol" placeholder="Ответственный" value="'+esc(r.owner||'')+'" data-id="'+id+'" onchange="plOwn(this.dataset.id,this.value)">'+dt+
+ '<select data-id="'+id+'" onchange="plSt(this.dataset.id,this.value)">'+PLS.map(function(x){return '<option'+(x===r.status?' selected':'')+'>'+x+'</option>'}).join('')+'</select></div>'};
+var plList9=plList;plList=function(rows){var h=plList9(rows);return h.replace(/(<div class="plsec" style="color:var\(--bad\)">Просрочено <small>\d+<\/small>)/,'$1<span class="plsb"><button onclick="plAll(\'today\')">Все на сегодня</button><button onclick="plAll(\'tomorrow\')">на завтра</button><button onclick="plAll(\'week\')">+ неделя</button></span>')};
+(window.__ok=window.__ok||[]).push("988 plan quick");
 </script>
 <!--KB-BEGIN--><script>
 /* База знаний: Wiki и фичер-лист DeV_Vision (данные из tools/kb/*.md, собирается tools/gen_kb.py) */
