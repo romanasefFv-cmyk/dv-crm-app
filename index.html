@@ -53,7 +53,7 @@ var __dv=(function(){
  return{run:mk(),saveCfg:saveCfg,logout:logout,resetCfg:resetCfg}})();
 if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 </script>
-<script>(function(){window.__build='2026-12-21-a';function show(t){try{var b=document.getElementById('__err');if(!b){b=document.createElement('div');b.id='__err';b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;max-height:55vh;overflow:auto;background:#fff;color:#c0392b;border:2px solid #c0392b;border-radius:10px;padding:10px 12px;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all;box-shadow:0 8px 30px #0006';b.innerHTML='<button style="float:right;font:16px sans-serif;border:0;background:#c0392b;color:#fff;border-radius:6px;padding:4px 10px" onclick="this.parentNode.remove()">✕</button><b>Ошибка интерфейса</b> (build '+window.__build+')\n';(document.body||document.documentElement).appendChild(b)}b.appendChild(document.createTextNode('\n'+t))}catch(e){}}
+<script>(function(){window.__build='2026-12-21-b';function show(t){try{var b=document.getElementById('__err');if(!b){b=document.createElement('div');b.id='__err';b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99999;max-height:55vh;overflow:auto;background:#fff;color:#c0392b;border:2px solid #c0392b;border-radius:10px;padding:10px 12px;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all;box-shadow:0 8px 30px #0006';b.innerHTML='<button style="float:right;font:16px sans-serif;border:0;background:#c0392b;color:#fff;border-radius:6px;padding:4px 10px" onclick="this.parentNode.remove()">✕</button><b>Ошибка интерфейса</b> (build '+window.__build+')\n';(document.body||document.documentElement).appendChild(b)}b.appendChild(document.createTextNode('\n'+t))}catch(e){}}
 window.__show=show;window.addEventListener('error',function(e){if(e.message==='Script error.'&&!e.filename){console.warn('cross-origin script error (ignored)');return}show((e.message||e)+' ('+(e.lineno||'?')+':'+(e.colno||'?')+')')});
 window.addEventListener('unhandledrejection',function(e){var r=e.reason;show(String(r&&r.message||r)+(r&&r.stack?'\n'+String(r.stack).split('\n').slice(0,4).join('\n'):''))})})();</script><base target="_top"><meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1967,7 +1967,7 @@ var more3=more;more=function(){more3();var p=$('#pop');if(!p)return;var f=p.quer
 </script>
 <script>
 /* План проекта: Гант и задачник из листа «Гант и задачи» (admin) */
-var PL={rows:null,tab:'gantt',q:'',dir:'',own:'',st:'',crit:0,hide:0,zoom:14,closed:{},doneOpen:0,err:''};
+var PL={sp:'',rows:null,tab:'gantt',q:'',dir:'',own:'',st:'',crit:0,hide:0,zoom:14,closed:{},doneOpen:0,err:''};
 var PLS=['Не начато','В работе','Проверить','Готово'],PLP=['Критический','Высокий','Средний','Низкий'];
 var PLW={'Готово':1,'Проверить':0.9,'В работе':0.5,'Не начато':0};
 var PLC={'Готово':'#12a36b','Проверить':'#e8890c','В работе':'#4a7dff','Не начато':'#9aa3bd'};
@@ -2010,17 +2010,23 @@ function plUniq(k){var o=[];(PL.rows||[]).forEach(function(r){if(r[k]&&o.indexOf
 function plFilt(){var q=PL.q.toLowerCase();return(PL.rows||[]).filter(function(r){
  if(PL.dir&&r.dir!==PL.dir)return false;if(PL.own&&r.owner!==PL.own)return false;if(PL.st&&r.status!==PL.st)return false;
  if(PL.crit&&r.crit!=='Да')return false;if(PL.hide&&r.status==='Готово')return false;
+ if(PL.sp==='over'&&!plOver(r))return false;if(PL.sp==='week'){var dd=Math.round((plMs(r.due)-plToday())/864e5);if(r.status==='Готово'||dd<0||dd>7)return false}
  if(q&&(r.id+' '+r.title+' '+r.owner+' '+r.dir).toLowerCase().indexOf(q)<0)return false;return true})}
 function plRel(r){if(r.status==='Готово')return ['',plFmt(r.due)];var d=Math.round((plMs(r.due)-plToday())/864e5);
  if(d<0)return ['r','просрочено '+(-d)+' дн'];if(d===0)return ['w','сегодня'];if(d===1)return ['w','завтра'];if(d<=7)return ['','через '+d+' дн'];return ['',plFmt(r.due)]}
+function plKf(a){var st=PL.st,sp=PL.sp,cr=PL.crit;PL.st='';PL.sp='';PL.crit=0;PL.dir='';PL.own='';PL.q='';PL.hide=0;
+ if(a==='crit'){PL.crit=cr?0:1}else if(a==='sp:over'||a==='sp:week'){var v=a.slice(3);PL.sp=sp===v?'':v}
+ else if(a.indexOf('st:')===0){var v2=a.slice(3);PL.st=st===v2?'':v2}
+ plDraw()}
+(function(){var st=document.createElement('style');st.textContent='.kpc{cursor:pointer;transition:border-color .15s,box-shadow .15s}.kpc:hover{border-color:var(--acc)}.kpon{border-color:var(--acc)!important;box-shadow:0 0 0 2px var(--acc2)}.plgl.kpon{box-shadow:none;font-weight:700;color:var(--ink)}';document.head.appendChild(st)})();
 function plKpiDraw(){var R=PL.rows||[],el=$('#plk');if(!el)return;var n=R.length,c={};PLS.forEach(function(s){c[s]=R.filter(function(r){return r.status===s}).length});
  var ov=R.filter(plOver).length,cr=R.filter(function(r){return r.crit==='Да'}),crd=cr.filter(function(r){return r.status==='Готово'}).length,pr=plProg(R);
  var dl=Math.round((plMs(PLICE)-plToday())/864e5),wk=R.filter(function(r){var d=Math.round((plMs(r.due)-plToday())/864e5);return r.status!=='Готово'&&d>=0&&d<=7}).length;
- var k=function(t,v,g,col){return '<div class="card kpi"><small>'+t+'</small><div'+(col?' style="color:'+col+'"':'')+'>'+v+(g!==undefined&&g!==null?' <small>/ '+g+'</small>':'')+'</div></div>'};
- el.innerHTML='<div class="kpis"><div class="card kpi"><small>Общий прогресс</small><div>'+pr+'%</div><div class="t"><i style="width:'+pr+'%"></i></div></div>'+
- k('Готово',c['Готово'],n,'var(--ok)')+k('В работе',c['В работе'],null)+k('На проверке',c['Проверить'],null,'var(--warn)')+
- k('Просрочено',ov,null,ov?'var(--bad)':'')+k('На ближайшие 7 дней',wk,null)+k('Критический путь',crd,cr.length)+k('До ICE '+plFmt(PLICE),dl>0?dl+' дн':'идёт',null)+'</div>'}
-function plLegend(){return '<div class="plleg">'+PLS.slice().reverse().map(function(s){return '<span><i style="background:'+PLC[s]+'"></i>'+s+'</span>'}).join('')+'<span><i style="background:#9aa3bd;box-shadow:0 0 0 2px var(--bad)"></i>критический путь</span><span><i style="background:var(--bad)"></i>сегодня</span><span><i style="background:var(--acc)"></i>ICE</span></div>'}
+ var k=function(t,v,g,col,ac){var on=(ac==='sp:over'&&PL.sp==='over')||(ac==='sp:week'&&PL.sp==='week')||(ac==='crit'&&PL.crit)||(ac&&ac.indexOf('st:')===0&&PL.st===ac.slice(3));return '<div class="card kpi'+(ac?' kpc':'')+(on?' kpon':'')+'"'+(ac?' role="button" tabindex="0" data-ac="'+ac+'" onclick="plKf(this.dataset.ac)" onkeydown="if(event.key===\'Enter\')plKf(this.dataset.ac)"':'')+'><small>'+t+'</small><div'+(col?' style="color:'+col+'"':'')+'>'+v+(g!==undefined&&g!==null?' <small>/ '+g+'</small>':'')+'</div></div>'};
+ el.innerHTML='<div class="kpis"><div class="card kpi kpc" role="button" tabindex="0" data-ac="all" onclick="plKf(this.dataset.ac)"><small>Общий прогресс</small><div>'+pr+'%</div><div class="t"><i style="width:'+pr+'%"></i></div></div>'+
+ k('Готово',c['Готово'],n,'var(--ok)','st:Готово')+k('В работе',c['В работе'],null,'','st:В работе')+k('На проверке',c['Проверить'],null,'var(--warn)','st:Проверить')+
+ k('Просрочено',ov,null,ov?'var(--bad)':'','sp:over')+k('На ближайшие 7 дней',wk,null,'','sp:week')+k('Критический путь',crd,cr.length,'','crit')+k('До ICE '+plFmt(PLICE),dl>0?dl+' дн':'идёт',null,'','all')+'</div>'}
+function plLegend(){return '<div class="plleg">'+PLS.slice().reverse().map(function(s){return '<span class="plgl'+(PL.st===s?' kpon':'')+'" data-ac="st:'+s+'" onclick="plKf(this.dataset.ac)" style="cursor:pointer"><i style="background:'+PLC[s]+'"></i>'+s+'</span>'}).join('')+'<span><i style="background:#9aa3bd;box-shadow:0 0 0 2px var(--bad)"></i>критический путь</span><span><i style="background:var(--bad)"></i>сегодня</span><span><i style="background:var(--acc)"></i>ICE</span></div>'}
 function plGantt(rows){
  var R=rows.filter(function(r){return !isNaN(plMs(r.start))&&!isNaN(plMs(r.due))});
  if(!R.length)return '<div class="empty">Нет задач с датами по текущему фильтру</div>';
